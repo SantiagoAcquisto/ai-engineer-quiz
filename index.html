@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Engineer — Prueba Técnica</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a40;
+  --accent: #7c6dfa;
+  --accent2: #fa6d8e;
+  --accent3: #6dfabd;
+  --text: #e8e8f0;
+  --text2: #8888aa;
+  --text3: #4a4a6a;
+  --jr: #6dfabd;
+  --jr-bg: #0d2620;
+  --ssr: #7c6dfa;
+  --ssr-bg: #160d2e;
+  --sr: #fa6d8e;
+  --sr-bg: #2e0d1a;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BG */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NOISE OVERLAY */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+.app { position: relative; z-index: 1; display: flex; height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 2rem 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sidebar-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+/* PROGRESS RINGS */
+.progress-section {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.progress-label {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.progress-rings {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.ring-svg { width: 54px; height: 54px; }
+
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+.ring-fill { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .5s ease; transform: rotate(-90deg); transform-origin: center; }
+.ring-jr .ring-fill { stroke: var(--jr); }
+.ring-ssr .ring-fill { stroke: var(--ssr); }
+.ring-sr .ring-fill { stroke: var(--sr); }
+
+.ring-inner { font-family: var(--font-mono); font-size: 11px; fill: var(--text); }
+
+.ring-lbl {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* FILTERS */
+.filters {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: left;
+}
+
+.filter-btn:hover { background: var(--surface2); color: var(--text); }
+
+.filter-btn.active-all { background: rgba(124,109,250,0.1); border-color: rgba(124,109,250,0.3); color: var(--accent); }
+.filter-btn.active-jr { background: var(--jr-bg); border-color: rgba(109,250,189,0.3); color: var(--jr); }
+.filter-btn.active-ssr { background: var(--ssr-bg); border-color: rgba(124,109,250,0.3); color: var(--ssr); }
+.filter-btn.active-sr { background: var(--sr-bg); border-color: rgba(250,109,142,0.3); color: var(--sr); }
+
+.filter-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--surface2);
+  color: var(--text3);
+}
+
+/* SEARCH */
+.search-wrap {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--accent); }
+
+/* QUESTION LIST */
+.q-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.q-list::-webkit-scrollbar { width: 4px; }
+.q-list::-webkit-scrollbar-track { background: transparent; }
+.q-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.q-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .12s;
+  border: 1px solid transparent;
+}
+
+.q-item:hover { background: var(--surface2); }
+.q-item.active { background: rgba(124,109,250,0.1); border-color: rgba(124,109,250,0.25); }
+.q-item.done { opacity: 0.6; }
+
+.q-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid var(--text3);
+}
+
+.q-dot.jr { border-color: var(--jr); }
+.q-dot.ssr { border-color: var(--ssr); }
+.q-dot.sr { border-color: var(--sr); }
+.q-dot.solved { background: var(--accent3); border-color: var(--accent3); }
+
+.q-num-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  min-width: 22px;
+}
+
+.q-short {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.q-item.active .q-short { color: var(--text); }
+
+.q-check {
+  font-size: 10px;
+  color: var(--accent3);
+  flex-shrink: 0;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(18,18,26,0.8);
+  backdrop-filter: blur(10px);
+}
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lvl-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.lvl-badge.jr { background: var(--jr-bg); color: var(--jr); border: 1px solid rgba(109,250,189,0.2); }
+.lvl-badge.ssr { background: var(--ssr-bg); color: var(--ssr); border: 1px solid rgba(124,109,250,0.2); }
+.lvl-badge.sr { background: var(--sr-bg); color: var(--sr); border: 1px solid rgba(250,109,142,0.2); }
+
+.cat-badge {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--font-mono);
+}
+
+.q-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-btn {
+  padding: 6px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.q-pos {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text3);
+  padding: 0 4px;
+}
+
+/* CONTENT */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2.5rem 2rem;
+}
+
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.q-number-big {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.q-text-big {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  margin-bottom: 2rem;
+  max-width: 720px;
+}
+
+/* ANSWER AREA */
+.answer-section {
+  max-width: 720px;
+}
+
+.answer-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.answer-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  outline: none;
+  resize: vertical;
+  transition: border-color .15s;
+}
+
+.answer-textarea::placeholder { color: var(--text3); }
+.answer-textarea:focus { border-color: var(--accent); }
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.btn-primary {
+  padding: 10px 22px;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+}
+
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+.saved-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent3);
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.saved-note.show { opacity: 1; }
+
+/* ANSWER REVEAL */
+.reveal-box {
+  margin-top: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: none;
+}
+
+.reveal-box.open { display: block; }
+
+.reveal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(124,109,250,0.05);
+}
+
+.reveal-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.reveal-content {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text2);
+}
+
+/* SELF EVAL */
+.self-eval {
+  margin-top: 1rem;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.eval-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+}
+
+.eval-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--text3);
+}
+
+.eval-btn:hover { color: var(--text); border-color: var(--text3); }
+.eval-btn.selected-ok { background: var(--jr-bg); border-color: var(--jr); color: var(--jr); }
+.eval-btn.selected-partial { background: rgba(250,198,109,0.1); border-color: #fac66d; color: #fac66d; }
+.eval-btn.selected-no { background: var(--sr-bg); border-color: var(--sr); color: var(--sr); }
+
+/* PROGRESS BAR */
+.progress-bar-wrap {
+  padding: 0 2rem 0;
+  margin-bottom: .5rem;
+}
+
+.progress-bar {
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ssr), var(--accent));
+  border-radius: 1px;
+  transition: width .4s ease;
+}
+
+/* EMPTY STATE */
+.empty {
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* WELCOME */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 2rem;
+}
+
+.welcome-icon {
+  font-size: 48px;
+  margin-bottom: 1.5rem;
+  filter: grayscale(0.3);
+}
+
+.welcome-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.welcome-sub {
+  font-size: 14px;
+  color: var(--text2);
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.stats-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 2rem;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 20px;
+  text-align: center;
+}
+
+.stat-n {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-n.c-jr { color: var(--jr); }
+.stat-n.c-ssr { color: var(--ssr); }
+.stat-n.c-sr { color: var(--sr); }
+
+.stat-l { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+@media (max-width: 768px) {
+  .sidebar { width: 240px; min-width: 240px; }
+  .q-text-big { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">// AI Engineer</div>
+      <div class="sidebar-title">Prueba<br>Técnica</div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-label">Progreso por nivel</div>
+      <div class="progress-rings">
+        <div class="ring-wrap">
+          <svg class="ring-svg ring-jr" viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="22"/>
+            <circle class="ring-fill" cx="27" cy="27" r="22" id="ring-jr"
+              stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
+            <text class="ring-inner" x="27" y="31" text-anchor="middle" id="ring-jr-txt">0%</text>
+          </svg>
+          <div class="ring-lbl">JR</div>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg ring-ssr" viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="22"/>
+            <circle class="ring-fill" cx="27" cy="27" r="22" id="ring-ssr"
+              stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
+            <text class="ring-inner" x="27" y="31" text-anchor="middle" id="ring-ssr-txt">0%</text>
+          </svg>
+          <div class="ring-lbl">SSR</div>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring-svg ring-sr" viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="22"/>
+            <circle class="ring-fill" cx="27" cy="27" r="22" id="ring-sr"
+              stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
+            <text class="ring-inner" x="27" y="31" text-anchor="middle" id="ring-sr-txt">0%</text>
+          </svg>
+          <div class="ring-lbl">SR</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active-all" onclick="setFilter('all',this)">
+        Todas las preguntas
+        <span class="filter-count" id="fc-all">100</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('JR',this)">
+        Junior
+        <span class="filter-count" id="fc-jr">33</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('SSR',this)">
+        Semi-Senior
+        <span class="filter-count" id="fc-ssr">34</span>
+      </button>
+      <button class="filter-btn" onclick="setFilter('SR',this)">
+        Senior
+        <span class="filter-count" id="fc-sr">33</span>
+      </button>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="buscar tema..." id="search" oninput="applySearch()">
+    </div>
+
+    <div class="q-list" id="qlist"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar" id="topbar" style="display:none">
+      <div class="q-meta">
+        <span class="lvl-badge" id="top-lvl"></span>
+        <span class="cat-badge" id="top-cat"></span>
+      </div>
+      <div class="q-nav">
+        <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← prev</button>
+        <span class="q-pos" id="q-pos"></span>
+        <button class="nav-btn" id="next-btn" onclick="navigate(1)">next →</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap" id="pbar-wrap" style="display:none">
+      <div class="progress-bar"><div class="progress-bar-fill" id="pbar" style="width:0%"></div></div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="welcome">
+        <div class="welcome-icon">🧠</div>
+        <div class="welcome-title">Bienvenido al simulador</div>
+        <div class="welcome-sub">100 preguntas técnicas para AI Engineer. Respondé a tu ritmo, guardá tus respuestas y revisá las soluciones cuando estés listo.</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-n c-jr">33</div>
+            <div class="stat-l">Junior</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n c-ssr">34</div>
+            <div class="stat-l">Semi-Senior</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n c-sr">33</div>
+            <div class="stat-l">Senior</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const QUESTIONS = [
+  {n:1,lvl:"JR",cat:"Python",q:"¿Qué es una list comprehension en Python y cuándo usarla?",a:"Es una sintaxis compacta para crear listas: [expr for item in iterable if cond]. Se usa para transformar o filtrar colecciones en una sola línea de manera legible. Ej: cuadrados = [x**2 for x in range(10) if x%2==0]."},
+  {n:2,lvl:"JR",cat:"ML Básico",q:"¿Cuál es la diferencia entre aprendizaje supervisado y no supervisado?",a:"Supervisado: el modelo aprende de datos etiquetados (input→output). Ej: clasificación de spam. No supervisado: no hay etiquetas, el modelo descubre patrones. Ej: clustering de clientes con K-Means."},
+  {n:3,lvl:"JR",cat:"ML Básico",q:"¿Qué es overfitting y cómo se detecta?",a:"El modelo memoriza los datos de entrenamiento y falla en datos nuevos. Se detecta cuando train accuracy >> test accuracy. Se combate con regularización, más datos, dropout o early stopping."},
+  {n:4,lvl:"JR",cat:"ML Básico",q:"Explicá la diferencia entre clasificación y regresión.",a:"Clasificación predice categorías discretas (spam/no spam). Regresión predice valores continuos (precio de una casa). Ambos son supervisados, pero difieren en el tipo de salida y métricas (accuracy vs RMSE)."},
+  {n:5,lvl:"JR",cat:"Datos",q:"¿Qué es un valor nulo y cómo lo tratás en un dataset?",a:"Es un dato faltante (NaN/None). Estrategias: eliminar filas/columnas con muchos nulos, imputar con media/mediana/moda, usar interpolación, o modelos que toleran nulos como XGBoost."},
+  {n:6,lvl:"JR",cat:"Python",q:"¿Qué hace la librería NumPy y por qué se usa en IA?",a:"Proporciona arrays multidimensionales eficientes y operaciones matemáticas vectorizadas. Es la base de casi todas las librerías de ML y permite operaciones rápidas sin bucles Python."},
+  {n:7,lvl:"JR",cat:"Python",q:"¿Para qué sirve Pandas y qué es un DataFrame?",a:"Pandas es la librería de manipulación de datos tabulares. Un DataFrame es una tabla bidimensional con filas y columnas etiquetadas, similar a una hoja de cálculo, ideal para explorar y limpiar datasets."},
+  {n:8,lvl:"JR",cat:"ML Básico",q:"¿Qué es una métrica de evaluación? Mencioná tres.",a:"Medida cuantitativa del rendimiento del modelo. Ejemplos: Accuracy (% de aciertos), Precision (de los positivos predichos, cuántos son reales), Recall (de los positivos reales, cuántos detectamos)."},
+  {n:9,lvl:"JR",cat:"ML Básico",q:"¿Qué es el train/test split y por qué es necesario?",a:"Dividir el dataset en entrenamiento y evaluación. Es necesario para medir cómo generaliza el modelo a datos no vistos y evitar reportar métricas infladas por memorización."},
+  {n:10,lvl:"JR",cat:"Redes Neuronales",q:"¿Qué es una neurona artificial y qué función de activación conocés?",a:"Unidad computacional que recibe entradas, las multiplica por pesos, suma un bias y aplica una función de activación. Funciones comunes: ReLU, sigmoid, tanh, softmax."},
+  {n:11,lvl:"JR",cat:"ML Básico",q:"¿Qué es el algoritmo K-Nearest Neighbors?",a:"Clasifica un nuevo punto basándose en los K puntos más cercanos del dataset. Sin entrenamiento explícito; simple pero costoso en predicción con datasets grandes."},
+  {n:12,lvl:"JR",cat:"Datos",q:"¿Qué es la normalización de datos y por qué importa?",a:"Escalar features a un rango común (0–1 con MinMaxScaler o media 0/std 1 con StandardScaler). Evita que features con magnitudes grandes dominen el entrenamiento en modelos basados en distancia."},
+  {n:13,lvl:"JR",cat:"ML Básico",q:"¿Qué es una matriz de confusión?",a:"Tabla que muestra TP, TN, FP y FN para un clasificador. Permite calcular precision, recall, F1 y entender qué tipo de errores comete el modelo."},
+  {n:14,lvl:"JR",cat:"Python",q:"¿Cómo entrenarías un modelo simple con scikit-learn?",a:"1) Cargar datos, 2) split train/test, 3) instanciar modelo, 4) model.fit(X_train, y_train), 5) model.predict(X_test), 6) evaluar con accuracy_score o classification_report."},
+  {n:15,lvl:"JR",cat:"ML Básico",q:"¿Qué es el underfitting?",a:"El modelo es demasiado simple para capturar los patrones del dato: error alto tanto en train como en test. Se combate con modelos más complejos, más features o menos regularización."},
+  {n:16,lvl:"JR",cat:"Redes Neuronales",q:"¿Qué es backpropagation?",a:"Algoritmo para calcular los gradientes del error respecto a cada peso, propagando el error de salida hacia atrás capa por capa. Permite al optimizador actualizar los pesos con gradient descent."},
+  {n:17,lvl:"JR",cat:"IA Generativa",q:"¿Qué es un LLM?",a:"Large Language Model: red neuronal entrenada en grandes corpus de texto para predecir el siguiente token. Capaz de generar texto, responder preguntas, traducir y resumir. Ejemplos: GPT-4, Claude, Llama."},
+  {n:18,lvl:"JR",cat:"ML Básico",q:"¿Qué es el gradient descent?",a:"Algoritmo de optimización que ajusta parámetros en la dirección opuesta al gradiente de la función de pérdida. Variantes: batch, mini-batch, stochastic (SGD). La learning rate controla el tamaño del paso."},
+  {n:19,lvl:"JR",cat:"Datos",q:"¿Qué es feature engineering?",a:"El proceso de crear, transformar o seleccionar variables para mejorar el rendimiento del modelo. Incluye encoding de categorías, extracción de fechas, combinación de variables, binning, etc."},
+  {n:20,lvl:"JR",cat:"Python",q:"¿Qué diferencia hay entre una lista y un array de NumPy?",a:"Las listas de Python son heterogéneas y lentas para operaciones matemáticas. Los arrays de NumPy son homogéneos, contiguos en memoria y soportan vectorización, siendo 10-100x más rápidos."},
+  {n:21,lvl:"JR",cat:"ML Básico",q:"¿Qué es el algoritmo de árbol de decisión?",a:"Modelo que divide el espacio de features recursivamente usando reglas tipo if-else basadas en impureza (Gini o entropía). Interpretable pero propenso a overfitting. Se combina en Random Forests o Gradient Boosting."},
+  {n:22,lvl:"JR",cat:"Datos",q:"¿Qué es un outlier y cómo lo manejás?",a:"Valor atípico que se desvía significativamente. Se detecta con IQR, z-score o boxplot. Se puede eliminar, transformar (log), winsorizar o tratarlo como feature válido según el contexto de negocio."},
+  {n:23,lvl:"JR",cat:"IA Generativa",q:"¿Qué es un prompt?",a:"La instrucción o entrada textual que se le da a un LLM para obtener una respuesta. El diseño del prompt (prompt engineering) impacta directamente en la calidad y formato de la respuesta."},
+  {n:24,lvl:"JR",cat:"ML Básico",q:"¿Qué es la regresión logística?",a:"Modelo de clasificación que aplica la función sigmoid a una combinación lineal de features para producir probabilidades 0–1. A pesar del nombre, es un clasificador. Sirve como baseline sólido e interpretable."},
+  {n:25,lvl:"JR",cat:"Redes Neuronales",q:"¿Qué es una CNN y para qué se usa?",a:"Convolutional Neural Network: red diseñada para datos con estructura espacial (imágenes). Usa capas convolucionales para detectar patrones locales. Usada en clasificación de imágenes y detección de objetos."},
+  {n:26,lvl:"JR",cat:"ML Básico",q:"¿Qué es el bias-variance tradeoff?",a:"Tensión entre sesgo (error por suposiciones simplistas) y varianza (sensibilidad al ruido). Modelos simples tienen alto bias; modelos complejos tienen alta varianza. El objetivo es encontrar el equilibrio."},
+  {n:27,lvl:"JR",cat:"Datos",q:"¿Qué es la correlación de Pearson?",a:"Mide la relación lineal entre dos variables, con valores entre -1 y 1. 1 = perfectamente correladas, 0 = sin correlación lineal, -1 = inversamente correladas. No implica causalidad."},
+  {n:28,lvl:"JR",cat:"Python",q:"¿Qué es un environment virtual en Python y por qué usarlo?",a:"Entorno aislado con sus propias dependencias y versiones. Evita conflictos entre proyectos. Se crea con venv o conda. Fundamental para reproducibilidad en proyectos de ML/IA."},
+  {n:29,lvl:"JR",cat:"IA Generativa",q:"¿Qué es la tokenización en NLP?",a:"Proceso de dividir texto en unidades llamadas tokens (palabras, subpalabras o caracteres). Los LLMs trabajan con tokens, no con texto crudo. BPE (Byte Pair Encoding) es el algoritmo más común."},
+  {n:30,lvl:"JR",cat:"ML Básico",q:"¿Qué es el F1-score?",a:"Media armónica de precision y recall: 2*(P*R)/(P+R). Útil cuando hay desbalance de clases o cuando tanto FP como FN son costosos. Balancea ambas métricas en una sola cifra."},
+  {n:31,lvl:"JR",cat:"Datos",q:"¿Qué es el one-hot encoding?",a:"Transformar variables categóricas en columnas binarias (0/1), una por categoría. Ej: 'color' con [rojo, verde, azul] → 3 columnas. Necesario para algoritmos que requieren inputs numéricos."},
+  {n:32,lvl:"JR",cat:"ML Básico",q:"¿Qué diferencia hay entre un hiperparámetro y un parámetro?",a:"Parámetros: aprendidos durante el entrenamiento (pesos, bias). Hiperparámetros: configurados antes del entrenamiento (learning rate, profundidad del árbol). Se ajustan con grid search o random search."},
+  {n:33,lvl:"JR",cat:"Redes Neuronales",q:"¿Qué es el dropout y para qué sirve?",a:"Técnica de regularización que desactiva aleatoriamente neuronas durante el entrenamiento. Previene que la red dependa demasiado de neuronas específicas, reduciendo overfitting."},
+  {n:34,lvl:"SSR",cat:"ML Avanzado",q:"¿Cómo funciona XGBoost y en qué se diferencia de Random Forest?",a:"XGBoost usa gradient boosting: construye árboles secuencialmente, cada uno corrigiendo errores del anterior. Random Forest construye árboles en paralelo y promedia. XGBoost suele superar a RF en tabular data con buena tuning."},
+  {n:35,lvl:"SSR",cat:"Arquitecturas",q:"¿Qué es la arquitectura Transformer y cuál es su componente clave?",a:"Arquitectura basada en self-attention que procesa secuencias en paralelo. Su componente clave es Multi-Head Attention: permite al modelo relacionar cualquier par de tokens independientemente de su distancia."},
+  {n:36,lvl:"SSR",cat:"MLOps",q:"¿Qué es MLflow y para qué se usa?",a:"Plataforma open-source para gestión del ciclo de vida ML: tracking de experimentos (métricas, parámetros, artefactos), versionado de modelos y despliegue. Permite comparar corridas y reproducir experimentos."},
+  {n:37,lvl:"SSR",cat:"IA Generativa",q:"¿Qué es RAG (Retrieval-Augmented Generation)?",a:"Técnica que combina recuperación de información con generación. El LLM recibe documentos relevantes recuperados de una base de datos vectorial antes de generar la respuesta. Reduce alucinaciones y permite knowledge actualizado."},
+  {n:38,lvl:"SSR",cat:"Redes Neuronales",q:"¿Qué es el mecanismo de atención (attention)?",a:"Permite al modelo ponderar dinámicamente qué partes del input son más relevantes para cada token de salida. Self-attention calcula scores entre todos los pares de tokens para capturar dependencias largas."},
+  {n:39,lvl:"SSR",cat:"MLOps",q:"¿Cómo dockerizarías un modelo de ML para producción?",a:"1) Dockerfile con imagen base Python, 2) copiar código y requirements.txt, 3) instalar dependencias, 4) exponer puerto con FastAPI/Flask, 5) definir CMD de arranque. Usar multi-stage builds para imágenes más livianas."},
+  {n:40,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es la regularización L1 vs L2?",a:"L1 (Lasso): penaliza suma de valores absolutos → produce sparsity (pesos en 0, selección de features). L2 (Ridge): penaliza suma de cuadrados → reduce todos los pesos sin eliminarlos."},
+  {n:41,lvl:"SSR",cat:"NLP",q:"¿Qué son los embeddings y cómo se usan?",a:"Representaciones vectoriales densas que capturan semántica: palabras similares tienen vectores similares. Se usan en búsqueda semántica, recomendación, clustering y como input a modelos downstream."},
+  {n:42,lvl:"SSR",cat:"MLOps",q:"¿Qué es el data drift y cómo lo monitoreás?",a:"Cambio en la distribución de los datos de entrada en producción respecto al training. Se monitorea con pruebas estadísticas (KS test, PSI) o librerías como Evidently AI. Triggers: degradación de métricas o alertas de distribución."},
+  {n:43,lvl:"SSR",cat:"IA Generativa",q:"¿Qué es fine-tuning de un LLM y cuándo aplicarlo?",a:"Adaptar un modelo pre-entrenado a una tarea específica con datos propios. Se aplica cuando el prompting no alcanza, se requiere estilo muy específico o dominio técnico cerrado. Alternativas: LoRA, QLoRA para bajo costo."},
+  {n:44,lvl:"SSR",cat:"Arquitecturas",q:"¿Qué es una base de datos vectorial y mencioná ejemplos?",a:"Base de datos optimizada para almacenar y buscar vectores por similitud. Fundamentales para RAG. Ejemplos: Pinecone, Weaviate, Chroma, Qdrant, pgvector."},
+  {n:45,lvl:"SSR",cat:"ML Avanzado",q:"¿Cómo se hace hyperparameter tuning?",a:"Grid Search: prueba combinaciones exhaustivas. Random Search: muestrea aleatoriamente. Bayesian Optimization (Optuna, Hyperopt): modela la función objetivo y elige puntos prometedores. Más eficiente con más hiperparámetros."},
+  {n:46,lvl:"SSR",cat:"NLP",q:"¿Qué es BERT y en qué difiere de GPT?",a:"BERT: encoder bidireccional, entrenado con masked language modeling. Ideal para clasificación y NER. GPT: decoder autoregresivo, entrenado para predecir el siguiente token. Ideal para generación. BERT entiende contexto; GPT genera."},
+  {n:47,lvl:"SSR",cat:"MLOps",q:"¿Qué es un pipeline de ML y por qué es importante?",a:"Secuencia encadenada de pasos encapsulados como objeto reutilizable. Evita data leakage, facilita reproducibilidad, simplifica deployment y permite aplicar cross-validation correctamente."},
+  {n:48,lvl:"SSR",cat:"IA Generativa",q:"¿Qué es el contexto (context window) en un LLM?",a:"La cantidad máxima de tokens que el modelo puede procesar en una sola inferencia (input + output). Limita cuánto texto se puede incluir en el prompt. Modelos modernos tienen 128K-1M tokens de contexto."},
+  {n:49,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es validación cruzada (cross-validation)?",a:"Técnica que divide los datos en K folds, entrena en K-1 y evalúa en 1, rotando K veces. Produce una estimación más robusta del rendimiento que un único split, especialmente con datasets pequeños."},
+  {n:50,lvl:"SSR",cat:"Arquitecturas",q:"¿Qué es una API REST y cómo la construís con FastAPI?",a:"Interfaz que expone endpoints HTTP para interactuar con un servicio. FastAPI: definir funciones con decoradores @app.post('/predict'), tipado con Pydantic, documentación automática en /docs."},
+  {n:51,lvl:"SSR",cat:"NLP",q:"¿Qué es el problema de las alucinaciones en LLMs?",a:"Los LLMs pueden generar texto plausible pero factualmente incorrecto. El modelo optimiza coherencia textual, no veracidad. Mitigaciones: RAG, verificación de hechos, temperature baja, chain-of-thought."},
+  {n:52,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es SHAP y para qué sirve?",a:"SHapley Additive exPlanations: cuantifica la contribución de cada feature a una predicción individual, basado en teoría de juegos. Funciona con cualquier modelo. Útil para explicar modelos a stakeholders."},
+  {n:53,lvl:"SSR",cat:"IA Generativa",q:"¿Qué son los agentes de IA?",a:"Sistemas que usan un LLM como motor de razonamiento para planificar y ejecutar acciones (herramientas, APIs, código) de forma autónoma. Frameworks: LangChain, LlamaIndex, AutoGen, CrewAI."},
+  {n:54,lvl:"SSR",cat:"MLOps",q:"¿Qué es CI/CD en el contexto de MLOps?",a:"Automatizar tests de calidad de datos, entrenamiento, evaluación y despliegue de modelos. Herramientas: GitHub Actions, Jenkins, GitLab CI + MLflow o DVC para la parte de ML."},
+  {n:55,lvl:"SSR",cat:"Redes Neuronales",q:"¿Qué diferencia hay entre batch normalization y layer normalization?",a:"Batch Norm normaliza sobre el batch: sensible al batch size, problemático con batch=1. Layer Norm normaliza sobre las features de cada ejemplo: preferida en Transformers y LLMs."},
+  {n:56,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es el imbalanced dataset y cómo lo tratás?",a:"Dataset donde una clase es mucho más frecuente. Estrategias: oversampling (SMOTE), undersampling, ajustar class_weight, usar métricas apropiadas (F1, AUC-ROC en vez de accuracy)."},
+  {n:57,lvl:"SSR",cat:"IA Generativa",q:"¿Qué es LangChain?",a:"Framework para construir aplicaciones con LLMs: encadena prompts, herramientas, memoria y retrievers. Facilita la construcción de chatbots, agentes y pipelines RAG. Alternativa moderna: LangGraph para flujos con estado."},
+  {n:58,lvl:"SSR",cat:"NLP",q:"¿Qué son las métricas BLEU y ROUGE?",a:"Métricas automáticas para evaluar texto generado. BLEU: mide n-gram overlap (traducción). ROUGE: mide recall de n-grams (resumen). Son imperfectas; complementar con evaluación humana o LLM-as-judge."},
+  {n:59,lvl:"SSR",cat:"Arquitecturas",q:"¿Cómo diseñarías el pipeline de datos para entrenar un modelo?",a:"1) Ingesta desde fuentes, 2) validación de schema, 3) limpieza y transformación, 4) feature engineering, 5) splitting, 6) almacenamiento en feature store. Automatizar con Airflow/Prefect y versionar con DVC."},
+  {n:60,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es transfer learning?",a:"Reutilizar un modelo pre-entrenado como punto de partida para otra tarea relacionada. Reduce datos y tiempo de entrenamiento. Muy usado en visión (ResNet, ViT) y NLP (BERT, GPT)."},
+  {n:61,lvl:"SSR",cat:"Redes Neuronales",q:"¿Qué es el problema del vanishing gradient?",a:"En redes profundas, los gradientes se vuelven extremadamente pequeños al propagarse hacia atrás, haciendo que las capas iniciales aprendan muy lento. Soluciones: ReLU, batch norm, residual connections."},
+  {n:62,lvl:"SSR",cat:"MLOps",q:"¿Qué es DVC y para qué sirve?",a:"Data Version Control: extensión de Git para versionar datasets y modelos. Permite rastrear cambios en datos grandes sin guardarlos en Git, reproducir experimentos y colaborar con el mismo flujo que el código."},
+  {n:63,lvl:"SSR",cat:"IA Generativa",q:"¿Qué son los function calling / tool use en LLMs?",a:"Capacidad de los LLMs para generar llamadas estructuradas a funciones externas (APIs, bases de datos, calculadoras) en lugar de texto libre. Permite a los agentes interactuar con el mundo real de forma controlada."},
+  {n:64,lvl:"SSR",cat:"ML Avanzado",q:"¿Qué es AUC-ROC y cómo se interpreta?",a:"Area Under the ROC Curve: mide la capacidad del clasificador para distinguir clases a todos los umbrales. AUC=1 perfecto, AUC=0.5 aleatorio. Útil con clases desbalanceadas porque no depende del threshold elegido."},
+  {n:65,lvl:"SSR",cat:"NLP",q:"¿Qué es el few-shot prompting?",a:"Incluir ejemplos de input-output en el prompt para guiar al LLM. Few-shot (2-10 ejemplos) mejora significativamente el rendimiento en tareas complejas sin necesidad de fine-tuning."},
+  {n:66,lvl:"SSR",cat:"Arquitecturas",q:"¿Qué es un feature store?",a:"Sistema centralizado para almacenar, gestionar y servir features de ML de forma consistente entre entrenamiento y producción. Evita feature skew y facilita reutilización. Ejemplos: Feast, Tecton."},
+  {n:67,lvl:"SSR",cat:"Redes Neuronales",q:"¿Qué es una RNN y cuáles son sus limitaciones?",a:"Red Neuronal Recurrente: procesa secuencias manteniendo un estado oculto. Limitaciones: vanishing gradient dificulta dependencias largas, es secuencial (no paralelizable). Reemplazada por Transformers en la mayoría de tareas."},
+  {n:68,lvl:"SR",cat:"Arquitecturas",q:"Diseñá una arquitectura de sistema para un chatbot de IA en producción con 10K usuarios concurrentes.",a:"Load balancer → pool de instancias de API (FastAPI + async), caché de respuestas frecuentes (Redis), cola de mensajes para picos (RabbitMQ/Kafka), llamadas al LLM con retry/backoff, vector DB para RAG, monitoreo con Prometheus+Grafana. Stateless a nivel API, estado en session store."},
+  {n:69,lvl:"SR",cat:"MLOps",q:"¿Cómo implementarías A/B testing para modelos de ML?",a:"Dividir tráfico con feature flags. Asignar usuarios aleatoriamente a modelo A o B de forma determinística (por user_id hash). Loguear predicciones y outcomes. Analizar con prueba estadística (t-test, Mann-Whitney) respetando tamaño muestral calculado con poder estadístico."},
+  {n:70,lvl:"SR",cat:"IA Generativa",q:"¿Cómo mitigarías las alucinaciones en un sistema RAG en producción?",a:"Retrieval mejorado (re-ranking, HyDE, query expansion), prompt con instrucción explícita de citar fuentes, self-consistency (múltiples generaciones + votación), verificación post-generación con modelo clasificador, guardrails de confianza."},
+  {n:71,lvl:"SR",cat:"ML Avanzado",q:"¿Qué es LoRA y por qué es relevante para fine-tuning?",a:"Low-Rank Adaptation: congela los pesos del modelo base y agrega matrices de bajo rango en paralelo a las capas de atención. Entrena solo ~0.1% de parámetros, reduciendo VRAM y tiempo 10-100x versus fine-tuning completo. QLoRA agrega cuantización."},
+  {n:72,lvl:"SR",cat:"Sistemas",q:"¿Cómo optimizarías la latencia de inferencia de un LLM en producción?",a:"Cuantización (int8/int4), KV-cache para reutilizar computación, batching dinámico, streaming de tokens, modelos más pequeños con destilación, speculative decoding, hardware especializado (GPU H100, TPU)."},
+  {n:73,lvl:"SR",cat:"MLOps",q:"¿Cómo estructurarías un sistema de monitoreo completo para modelos en producción?",a:"Data drift (estadístico sobre features), concept drift (degradación de métricas de negocio), latencia y throughput (p50/p95/p99), error rates, resource utilization. Dashboards en Grafana. Shadow mode antes de rollout completo."},
+  {n:74,lvl:"SR",cat:"IA Generativa",q:"¿Cómo evaluarías la calidad de un sistema RAG de forma sistemática?",a:"Frameworks como RAGAS: métricas de faithfulness, answer relevancy, context precision y recall. Crear golden dataset de pares Q&A. LLM-as-judge para evaluar a escala. Separar evaluación de retrieval y de generación."},
+  {n:75,lvl:"SR",cat:"Arquitecturas",q:"¿Qué es el model serving y cuáles son las opciones?",a:"Online serving (REST/gRPC con TorchServe, TF Serving, Triton), batch inference (offline), streaming (Kafka + Flink), serverless (Lambda, Cloud Run). Trade-offs entre latencia, throughput y costo."},
+  {n:76,lvl:"SR",cat:"ML Avanzado",q:"¿Cómo abordarías el problema de data leakage?",a:"Hacer el split temporal ANTES de cualquier preprocesamiento. Ajustar scalers/encoders solo en train. Revisar features derivadas del target. Validar con hold-out set separado. Identificar información del futuro que contamina el training."},
+  {n:77,lvl:"SR",cat:"IA Generativa",q:"¿Qué es RLHF y cómo se usa para alinear LLMs?",a:"Reinforcement Learning from Human Feedback: entrenar un reward model con preferencias humanas (A vs B), luego usar PPO para que el LLM maximice el reward model. Clave en InstructGPT/ChatGPT. Alternativas: DPO, ORPO."},
+  {n:78,lvl:"SR",cat:"Sistemas",q:"¿Cómo diseñarías un sistema de recomendación a escala?",a:"Two-stage: 1) Retrieval (ANN search con embedding similarity, candidate generation rápida con millones de ítems), 2) Ranking (modelo costoso sobre ~100 candidatos). Feature store para servir features en tiempo real. Monitoreo de position bias."},
+  {n:79,lvl:"SR",cat:"MLOps",q:"¿Qué es el concept drift y cómo lo diferenciás del data drift?",a:"Data drift: cambia la distribución del input P(X). Concept drift: cambia la relación P(Y|X) —el mundo cambió. Concept drift es más peligroso porque el modelo hace predicciones incorrectas incluso con inputs válidos. Requiere re-entrenamiento."},
+  {n:80,lvl:"SR",cat:"ML Avanzado",q:"¿Cómo escalarías el entrenamiento de un modelo a múltiples GPUs?",a:"Data parallelism: dividir el batch entre GPUs, promediar gradientes (DDP en PyTorch). Model parallelism: dividir capas entre GPUs. Pipeline parallelism: etapas del modelo en distintas GPUs. ZeRO (DeepSpeed) para optimizar memoria."},
+  {n:81,lvl:"SR",cat:"IA Generativa",q:"¿Qué consideraciones de seguridad tenés al desplegar un LLM?",a:"Prompt injection, jailbreaking, exfiltración de datos del system prompt, PII en conversaciones, hallucinations con consecuencias legales, rate limiting para abusos. Mitigaciones: guardrails (Nemo, Guardrails AI), filtering de output, logging y auditoría."},
+  {n:82,lvl:"SR",cat:"Arquitecturas",q:"¿Cómo implementarías memoria persistente en un agente de IA?",a:"Short-term: conversation history en el contexto. Long-term: embeddings de conversaciones pasadas en vector DB, recuperadas por similitud. Episodic memory: hechos clave almacenados con metadata. Frameworks: MemGPT, Mem0."},
+  {n:83,lvl:"SR",cat:"ML Avanzado",q:"¿Qué es la destilación de modelos (model distillation)?",a:"Entrenar un modelo pequeño (student) para imitar al modelo grande (teacher), usando soft labels (distribuciones de probabilidad del teacher). Produce modelos más pequeños y rápidos que retienen gran parte del conocimiento."},
+  {n:84,lvl:"SR",cat:"MLOps",q:"¿Cómo gestionarías el versionado de modelos en un equipo grande?",a:"Model registry (MLflow Registry, Wandb Artifacts): versiones con metadata de training, métricas, dataset. Stages: Staging → Production → Archived. Política de rollback automático. Aprobación antes de promover a producción."},
+  {n:85,lvl:"SR",cat:"IA Generativa",q:"¿Qué es chain-of-thought prompting y cuándo funciona?",a:"Incluir pasos de razonamiento explícitos para guiar al LLM. Mejora en tareas de razonamiento matemático, lógico y multi-paso. Más efectivo en modelos grandes (>7B params). Zero-shot CoT: añadir 'Pensemos paso a paso.'"},
+  {n:86,lvl:"SR",cat:"Sistemas",q:"¿Cómo manejarías un modelo que debe hacer predicciones en tiempo real con latencia < 100ms?",a:"Cuantización int8, modelo destilado o más pequeño, caché de predicciones frecuentes (Redis), pre-computar embeddings offline, serving con TorchServe/Triton en GPU, keepalive de conexiones, async I/O."},
+  {n:87,lvl:"SR",cat:"ML Avanzado",q:"¿Qué es el aprendizaje por refuerzo y cuándo lo aplicarías?",a:"El agente aprende por prueba y error maximizando una señal de recompensa. Se aplica cuando no hay datos supervisados, la tarea es secuencial, y es posible definir una función de recompensa. RLHF es RL aplicado a NLP."},
+  {n:88,lvl:"SR",cat:"Arquitecturas",q:"¿Cómo implementarías observabilidad en un sistema de IA generativa?",a:"Tracing de cada request LLM (input, output, latencia, tokens, costo) con OpenTelemetry o herramientas específicas (Langfuse, LangSmith). Métricas de calidad (faithfulness, toxicidad). Sampling de conversaciones para revisión humana."},
+  {n:89,lvl:"SR",cat:"ML Avanzado",q:"¿Qué es el problema de cold start en sistemas de recomendación?",a:"Nuevo usuario o ítem sin historial: el modelo no puede generar recomendaciones personalizadas. Soluciones: reglas basadas en demografía, popularidad global, preguntar preferencias (onboarding), content-based filtering, meta-learning."},
+  {n:90,lvl:"SR",cat:"IA Generativa",q:"¿Cómo estructurarías un sistema multi-agente?",a:"Orquestador que descompone la tarea y delega a agentes especializados (researcher, coder, critic). Comunicación vía mensajes estructurados. Estado compartido. Validación cruzada entre agentes. Frameworks: CrewAI, LangGraph, AutoGen."},
+  {n:91,lvl:"SR",cat:"Sistemas",q:"¿Cómo manejarías el costo de llamadas a LLMs en producción?",a:"Caching semántico (embeddings de prompts similares → respuesta cacheada), modelos más pequeños para tareas simples (routing inteligente), batching de requests, rate limiting por usuario, monitoreo de token usage con alertas de budget."},
+  {n:92,lvl:"SR",cat:"MLOps",q:"¿Qué es un shadow deployment y cuándo lo usarías?",a:"Duplicar el tráfico de producción al nuevo modelo sin servir su respuesta al usuario. Permite comparar el comportamiento del nuevo modelo versus el actual en producción real sin riesgo. Útil antes de un cambio de modelo importante."},
+  {n:93,lvl:"SR",cat:"ML Avanzado",q:"¿Cómo abordarías la equidad (fairness) en un modelo de ML?",a:"Identificar grupos protegidos. Medir métricas de fairness (equalized odds, demographic parity). Detectar sesgos en datos de entrenamiento. Aplicar mitigación (reweighting, adversarial debiasing, post-processing). Documentar con model cards."},
+  {n:94,lvl:"SR",cat:"Arquitecturas",q:"¿Cómo diseñarías la ingesta de datos en tiempo real para ML?",a:"Event streaming (Kafka) para capturar eventos, procesamiento con Flink/Spark Streaming para feature computation en tiempo real, feature store online (Redis/DynamoDB). Separar hot path (online) de cold path (batch/retraining)."},
+  {n:95,lvl:"SR",cat:"IA Generativa",q:"¿Qué es el grounding y cómo lo implementarías?",a:"Anclar respuestas del LLM a fuentes de verdad verificables. Implementación: RAG con fuentes curadas, instrucción explícita de citar y solo usar información del contexto, fact-checking post-generación, structured outputs para extraer claims verificables."},
+  {n:96,lvl:"SR",cat:"ML Avanzado",q:"¿Cómo implementarías continual learning para evitar catastrophic forgetting?",a:"Técnicas: Elastic Weight Consolidation (penalizar cambios en pesos importantes), Progressive Neural Networks (agregar columnas sin modificar existentes), replay buffer (mezclar datos viejos con nuevos), LoRA adapters por dominio."},
+  {n:97,lvl:"SR",cat:"Sistemas",q:"¿Qué consideraciones de compliance y privacidad tenés con datos de usuarios en ML?",a:"GDPR/LGPD: consentimiento, derecho al olvido (machine unlearning), minimización de datos. PII: anonimización antes de training. Auditoría de acceso a datos. Data residency. Differential privacy para datasets sensibles."},
+  {n:98,lvl:"SR",cat:"MLOps",q:"¿Cómo manejarías un incidente donde el modelo en producción empieza a fallar?",a:"1) Detección automática por alertas, 2) rollback inmediato al modelo anterior, 3) análisis de causa raíz (data drift, bug en pipeline), 4) hotfix o reentrenamiento, 5) post-mortem documentado, 6) mejora de alertas tempranas."},
+  {n:99,lvl:"SR",cat:"IA Generativa",q:"¿Qué es el Constitutional AI y cómo se relaciona con la alineación?",a:"Técnica de Anthropic para alinear LLMs usando un conjunto de principios (constitución). El modelo se auto-critica y revisa sus respuestas según esos principios. Reduce dependencia de feedback humano masivo y complementa RLHF."},
+  {n:100,lvl:"SR",cat:"Arquitecturas",q:"Diseñá una plataforma MLOps completa end-to-end para una empresa mediana.",a:"Data layer: lakehouse (Delta Lake/Iceberg) + feature store (Feast). Experiment tracking: MLflow/Wandb. CI/CD: GitHub Actions + model gates. Model registry con stages. Serving: Kubernetes + Triton + FastAPI. Monitoring: Evidently + Prometheus + Grafana. Orquestación: Airflow/Prefect. IaC: Terraform."}
+];
+
+// STATE
+let state = {};
+try { state = JSON.parse(localStorage.getItem('ai_quiz_state') || '{}'); } catch(e) { state = {}; }
+
+let currentFilter = 'all';
+let currentQ = null;
+let filtered = [...QUESTIONS];
+
+function save() {
+  try { localStorage.setItem('ai_quiz_state', JSON.stringify(state)); } catch(e) {}
+}
+
+function getState(n) {
+  return state[n] || { answer: '', revealed: false, eval: null };
+}
+
+function setState(n, patch) {
+  state[n] = { ...getState(n), ...patch };
+  save();
+}
+
+// FILTERS
+function setFilter(lvl, btn) {
+  currentFilter = lvl;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.className = 'filter-btn';
+  });
+  if(lvl==='all') btn.className = 'filter-btn active-all';
+  else if(lvl==='JR') btn.className = 'filter-btn active-jr';
+  else if(lvl==='SSR') btn.className = 'filter-btn active-ssr';
+  else if(lvl==='SR') btn.className = 'filter-btn active-sr';
+  applySearch();
+}
+
+function applySearch() {
+  const term = document.getElementById('search').value.toLowerCase();
+  filtered = QUESTIONS.filter(q => {
+    const matchLvl = currentFilter === 'all' || q.lvl === currentFilter;
+    const matchTerm = !term || q.q.toLowerCase().includes(term) || q.cat.toLowerCase().includes(term);
+    return matchLvl && matchTerm;
+  });
+  renderList();
+  if(currentQ && !filtered.find(q=>q.n===currentQ)) {
+    currentQ = null;
+    showWelcome();
+  }
+}
+
+// RENDER LIST
+function renderList() {
+  const list = document.getElementById('qlist');
+  if(!filtered.length) {
+    list.innerHTML = '<div class="empty">sin resultados</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(q => {
+    const s = getState(q.n);
+    const solved = s.revealed || (s.answer && s.answer.trim().length > 0);
+    return `<div class="q-item ${currentQ===q.n?'active':''} ${solved?'done':''}" onclick="selectQ(${q.n})">
+      <span class="q-dot ${q.lvl.toLowerCase()} ${s.revealed?'solved':''}"></span>
+      <span class="q-num-lbl">${q.n}</span>
+      <span class="q-short">${q.q.substring(0,42)}${q.q.length>42?'…':''}</span>
+      ${s.revealed?'<span class="q-check">✓</span>':''}
+    </div>`;
+  }).join('');
+}
+
+function selectQ(n) {
+  currentQ = n;
+  renderList();
+  renderMain();
+}
+
+// RINGS
+function updateRings() {
+  ['JR','SSR','SR'].forEach(lvl => {
+    const total = QUESTIONS.filter(q=>q.lvl===lvl).length;
+    const done = QUESTIONS.filter(q=>q.lvl===lvl && getState(q.n).revealed).length;
+    const pct = total > 0 ? done/total : 0;
+    const circ = 138.2;
+    const offset = circ - (pct * circ);
+    const ring = document.getElementById('ring-'+lvl.toLowerCase());
+    if(ring) {
+      ring.style.strokeDashoffset = offset;
+      document.getElementById('ring-'+lvl.toLowerCase()+'-txt').textContent = Math.round(pct*100)+'%';
+    }
+  });
+}
+
+// MAIN PANEL
+function showWelcome() {
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('pbar-wrap').style.display = 'none';
+  const totalDone = QUESTIONS.filter(q => getState(q.n).revealed).length;
+  document.getElementById('content').innerHTML = `
+    <div class="welcome">
+      <div class="welcome-icon">🧠</div>
+      <div class="welcome-title">Prueba Técnica — AI Engineer</div>
+      <div class="welcome-sub">100 preguntas ordenadas por dificultad. Respondé a tu ritmo, guardá tus respuestas y revisá la solución cuando estés listo.</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-n c-jr">33</div><div class="stat-l">Junior</div></div>
+        <div class="stat-box"><div class="stat-n c-ssr">34</div><div class="stat-l">Semi-Senior</div></div>
+        <div class="stat-box"><div class="stat-n c-sr">33</div><div class="stat-l">Senior</div></div>
+      </div>
+      ${totalDone > 0 ? `<div style="margin-top:1.5rem;font-family:var(--font-mono);font-size:12px;color:var(--accent3)">✓ ${totalDone} de 100 completadas</div>` : ''}
+    </div>`;
+}
+
+function renderMain() {
+  const q = QUESTIONS.find(x => x.n === currentQ);
+  if(!q) { showWelcome(); return; }
+
+  const idx = filtered.findIndex(x => x.n === currentQ);
+  const s = getState(q.n);
+
+  // topbar
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('pbar-wrap').style.display = 'block';
+  document.getElementById('top-lvl').textContent = q.lvl;
+  document.getElementById('top-lvl').className = 'lvl-badge ' + q.lvl.toLowerCase();
+  document.getElementById('top-cat').textContent = q.cat;
+  document.getElementById('q-pos').textContent = `${idx+1} / ${filtered.length}`;
+  document.getElementById('prev-btn').disabled = idx <= 0;
+  document.getElementById('next-btn').disabled = idx >= filtered.length - 1;
+
+  // progress bar
+  const done = QUESTIONS.filter(qq => getState(qq.n).revealed).length;
+  document.getElementById('pbar').style.width = (done/100*100) + '%';
+
+  const evalState = s.eval || '';
+
+  document.getElementById('content').innerHTML = `
+    <div class="q-number-big">Pregunta ${q.n} de 100</div>
+    <div class="q-text-big">${q.q}</div>
+
+    <div class="answer-section">
+      <div class="answer-label">Tu respuesta</div>
+      <textarea class="answer-textarea" id="ans-ta" placeholder="Escribí tu respuesta aquí...">${s.answer || ''}</textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveAnswer()">Guardar respuesta</button>
+        <button class="btn-secondary" onclick="revealAnswer(${q.n})">${s.revealed ? 'Ver solución' : 'Revelar solución'}</button>
+        <span class="saved-note" id="saved-note">guardado ✓</span>
+      </div>
+
+      <div class="reveal-box ${s.revealed ? 'open' : ''}" id="reveal-box">
+        <div class="reveal-header">
+          <span class="reveal-title">Respuesta esperada</span>
+        </div>
+        <div class="reveal-content">${q.a}</div>
+        <div class="self-eval">
+          <span class="eval-label">¿Cómo te fue?</span>
+          <button class="eval-btn ${evalState==='ok'?'selected-ok':''}" onclick="setEval('ok')">Lo supe ✓</button>
+          <button class="eval-btn ${evalState==='partial'?'selected-partial':''}" onclick="setEval('partial')">Parcialmente</button>
+          <button class="eval-btn ${evalState==='no'?'selected-no':''}" onclick="setEval('no')">No lo sabía</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveAnswer() {
+  if(!currentQ) return;
+  const ta = document.getElementById('ans-ta');
+  setState(currentQ, { answer: ta.value });
+  renderList();
+  const note = document.getElementById('saved-note');
+  if(note) { note.classList.add('show'); setTimeout(()=>note.classList.remove('show'), 1800); }
+}
+
+function revealAnswer(n) {
+  if(!currentQ) return;
+  const ta = document.getElementById('ans-ta');
+  if(ta) setState(n, { answer: ta.value, revealed: true });
+  else setState(n, { revealed: true });
+  renderMain();
+  renderList();
+  updateRings();
+}
+
+function setEval(val) {
+  if(!currentQ) return;
+  setState(currentQ, { eval: val });
+  renderMain();
+}
+
+function navigate(dir) {
+  const idx = filtered.findIndex(x => x.n === currentQ);
+  const next = filtered[idx + dir];
+  if(next) { currentQ = next.n; renderList(); renderMain(); }
+}
+
+// FILTER COUNTS
+document.getElementById('fc-all').textContent = 100;
+document.getElementById('fc-jr').textContent = QUESTIONS.filter(q=>q.lvl==='JR').length;
+document.getElementById('fc-ssr').textContent = QUESTIONS.filter(q=>q.lvl==='SSR').length;
+document.getElementById('fc-sr').textContent = QUESTIONS.filter(q=>q.lvl==='SR').length;
+
+// INIT
+renderList();
+updateRings();
+showWelcome();
+</script>
+</body>
+</html>
